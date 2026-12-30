@@ -17,13 +17,13 @@ async function run(){
   if(location.protocol==="http:"&&!window.crypto.subtle){location.protocol="https:";return}
   const code=location.hash.slice(1).toLowerCase();
   if(!code){show("ID VERIFICATION","",el("p","Scan the QR code on a team ID card to check it."));return}
-  const h=await crypto.subtle.digest("SHA-256",enc.encode("id:"+code));
-  const name=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,20);
+  const base=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey","deriveBits"]);
+  const h=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("bbc-team-file"),iterations:200000,hash:"SHA-256"},base,80);
+  const name=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("");
   const res=await fetch("c/"+name,{cache:"no-store"});
   if(res.status===404){show("NOT A VALID CARD","bad",el("p","No team card matches this link."));return}
   if(!res.ok)throw new Error(res.status);
   const buf=new Uint8Array(await res.arrayBuffer());
-  const base=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey"]);
   const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:buf.slice(0,16),iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
   const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(16,28)},key,buf.slice(28))));
   const [dd,mm,yy]=d.valid.split(".");
