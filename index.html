@@ -3,7 +3,7 @@
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:Montserrat,system-ui,Arial,sans-serif;background:#ECEAE6;color:#1D2127;padding:16px}
 main{max-width:420px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;text-align:center}
 header{padding:22px 24px 16px}header img{width:80%}.band{color:#fff;background:#5B6068;padding:14px;font-weight:800;font-size:20px;letter-spacing:1px}
-.ok{background:#1F7F2A}.bad{background:#B90526}.ph{width:150px;margin:22px auto 0;display:block;border-radius:10px}
+.ok{background:#1F7F2A}.bad{background:#B90526}.ph{width:150px;height:180px;object-fit:cover;margin:22px auto 0;display:block;border-radius:10px;background:#E7E4DE}
 h1{font-size:26px;margin:18px 16px 4px;text-transform:uppercase}.role{color:#B90526;font-weight:800;letter-spacing:1px;text-transform:uppercase}
 dl{margin:20px 24px;border-top:1px solid #ddd}dl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ddd}
 dt{color:#6b6f76}dd{font-weight:700}p{margin:20px 24px;line-height:1.5}footer{font-size:13px;color:#6b6f76;padding:0 24px 22px;line-height:1.6}a{color:#B90526}
@@ -11,6 +11,7 @@ dt{color:#6b6f76}dd{font-weight:700}p{margin:20px 24px;line-height:1.5}footer{fo
 <noscript><p>Turn on JavaScript to check this card.</p></noscript>
 <footer>To confirm a card holder, call <a href="tel:+919414102499">9414-10-2499</a></footer></main><script>
 const out=document.getElementById("out"),enc=new TextEncoder();
+const NOPHOTO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 180"><g fill="#C4BFB5"><circle cx="75" cy="68" r="34"/><path d="M14 180c2-44 26-62 61-62s59 18 61 62z"/></g></svg>');
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function show(band,cls,...rest){out.replaceChildren(el("div",band,"band "+cls),...rest)}
 async function run(){
@@ -29,7 +30,7 @@ async function run(){
   const [dd,mm,yy]=d.valid.split(".");
   const ok=Date.now()<=Date.parse(yy+"-"+mm+"-"+dd+"T23:59:59+05:30");
   const nodes=[];
-  if(d.photo){const i=el("img","","ph");i.src=d.photo;i.alt="Photo of card holder";nodes.push(i)}
+  if(!d.revoked){const i=el("img","","ph");i.src=d.photo||NOPHOTO;i.alt=d.photo?"Photo of card holder":"Photo not added yet";nodes.push(i)}
   nodes.push(el("h1",d.name));
   nodes.push(d.revoked?el("p","This card has been withdrawn."):el("div",d.role,"role"));
   const dl=el("dl");for(const [k,v] of [["ID No.",d.id],["Valid till",d.valid]]){const r=el("div");r.append(el("dt",k),el("dd",v));dl.append(r)}
