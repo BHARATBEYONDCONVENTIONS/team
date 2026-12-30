@@ -3,7 +3,7 @@
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:Montserrat,system-ui,Arial,sans-serif;background:#ECEAE6;color:#1D2127;padding:16px}
 main{max-width:420px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;text-align:center}
 header{padding:22px 24px 16px}header img{width:80%}.band{color:#fff;background:#5B6068;padding:14px;font-weight:800;font-size:20px;letter-spacing:1px}
-.ok{background:#1F7F2A}.bad{background:#B90526}.ph{width:150px;height:180px;object-fit:cover;margin:22px auto 0;display:block;border-radius:10px;background:#E7E4DE}
+.ok{background:#1F7F2A}.bad{background:#B90526}.fr{position:relative;width:190px;height:169px;margin:24px auto 0}.fr>*{position:absolute;display:block;width:174px;height:161px;left:0;top:0;clip-path:polygon(0 8%,8% 0,62% 0,68% 5%,100% 5%,100% 92%,92% 100%,38% 100%,32% 95%,0 95%)}.fr>.g{left:10px;top:7px;background:#D9A441}.fr>img{object-fit:cover;object-position:50% 100%;background:#E7E4DE}.fr>.d{left:160px;top:139px;width:30px;height:30px;clip-path:none;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 35%,#FBE7A1,#C58F2B)}
 h1{font-size:26px;margin:18px 16px 4px;text-transform:uppercase}.role{color:#B90526;font-weight:800;letter-spacing:1px;text-transform:uppercase}
 dl{margin:20px 24px;border-top:1px solid #ddd}dl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ddd}
 dt{color:#6b6f76}dd{font-weight:700}p{margin:20px 24px;line-height:1.5}footer{font-size:13px;color:#6b6f76;padding:0 24px 22px;line-height:1.6}a{color:#B90526}
@@ -11,7 +11,7 @@ dt{color:#6b6f76}dd{font-weight:700}p{margin:20px 24px;line-height:1.5}footer{fo
 <noscript><p>Turn on JavaScript to check this card.</p></noscript>
 <footer>To confirm a card holder, call <a href="tel:+919414102499">9414-10-2499</a></footer></main><script>
 const out=document.getElementById("out"),enc=new TextEncoder();
-const NOPHOTO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 180"><g fill="#C4BFB5"><circle cx="75" cy="68" r="34"/><path d="M14 180c2-44 26-62 61-62s59 18 61 62z"/></g></svg>');
+const NOPHOTO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" preserveAspectRatio="xMidYMax meet" width="174" height="161"><path fill="#C4BFB5" d="M50 20c14 0 23 11 23 27 0 12-5 21-11 26v7c17 4 33 13 34 40H4c1-27 17-36 34-40v-7c-6-5-11-14-11-26 0-16 9-27 23-27z"/></svg>');
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function show(band,cls,...rest){out.replaceChildren(el("div",band,"band "+cls),...rest)}
 async function run(){
@@ -30,7 +30,7 @@ async function run(){
   const [dd,mm,yy]=d.valid.split(".");
   const ok=Date.now()<=Date.parse(yy+"-"+mm+"-"+dd+"T23:59:59+05:30");
   const nodes=[];
-  if(!d.revoked){const i=el("img","","ph");i.src=d.photo||NOPHOTO;i.alt=d.photo?"Photo of card holder":"Photo not added yet";nodes.push(i)}
+  if(!d.revoked){const i=el("img");i.src=d.photo||NOPHOTO;i.alt=d.photo?"Photo of card holder":"Photo not added yet";const f=el("div","","fr");f.append(el("span","","g"),i,el("span","","d"));nodes.push(f)}
   nodes.push(el("h1",d.name));
   nodes.push(d.revoked?el("p","This card has been withdrawn."):el("div",d.role,"role"));
   const dl=el("dl");for(const [k,v] of [["ID No.",d.id],["Valid till",d.valid]]){const r=el("div");r.append(el("dt",k),el("dd",v));dl.append(r)}
